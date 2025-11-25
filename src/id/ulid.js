@@ -35,6 +35,20 @@ class Ulid extends BaseId {
 		return new this(bytes);
 	}
 
+	static fromParts({ time, random }) {
+		time = EpochConverter.toEpoch(EPOCH_ORIGIN_MS, time);
+
+		if (!(random instanceof Uint8Array) || random.length !== 10) {
+			throw new TypeError('random must be a Uint8Array of length 10');
+		}
+
+		let bytes = new Uint8Array(16);
+		setTime(time, bytes);
+		bytes.set(random, 6);
+
+		return new this(bytes);
+	}
+
 	static MIN() {
 		return new this(ByteArray.generateZeroFilled());
 	}

@@ -44,6 +44,46 @@ describe(described_class.name, function() {
 		});
 	});
 
+	describe('.fromParts', function() {
+		const testTime = new Date('2024-01-15T12:30:45.123Z');
+		const testRandom = new Uint8Array([0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A]);
+
+		it('constructs a ULID from time and random bytes', function() {
+			const ulid = described_class.fromParts({ time: testTime, random: testRandom });
+			expect(ulid.time).to.deep.equal(testTime);
+			expect(ulid.bytes.slice(6)).to.deep.equal(testRandom);
+		});
+
+		it('accepts numeric time', function() {
+			const ulid = described_class.fromParts({ time: testTime.getTime(), random: testRandom });
+			expect(ulid.time).to.deep.equal(testTime);
+		});
+
+		it('rejects invalid random bytes length', function() {
+			const shortRandom = new Uint8Array([0x01, 0x02, 0x03]);
+			expect(() => described_class.fromParts({ time: testTime, random: shortRandom }))
+				.to.throw(TypeError, 'random must be a Uint8Array of length 10');
+		});
+
+		it('rejects non-Uint8Array random', function() {
+			expect(() => described_class.fromParts({ time: testTime, random: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }))
+				.to.throw(TypeError, 'random must be a Uint8Array of length 10');
+		});
+
+		it('rejects invalid epoch times', function() {
+			expect(() => described_class.fromParts({ time: MIN_TIME - 1, random: testRandom }))
+				.to.throw(InvalidEpoch);
+			expect(() => described_class.fromParts({ time: MAX_TIME + 1, random: testRandom }))
+				.to.throw(InvalidEpoch);
+		});
+
+		it('produces same result as generate when using same time and random bytes', function() {
+			const generated = described_class.generate({ time: testTime });
+			const fromParts = described_class.fromParts({ time: testTime, random: generated.bytes.slice(6) });
+			expect(fromParts.bytes).to.deep.equal(generated.bytes);
+		});
+	});
+
 	describe('.MIN', function() {
 		const subject = () => described_class.MIN();
 

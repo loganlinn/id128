@@ -94,6 +94,11 @@ interface TimeOption {
 	time?: Date | number | null;
 }
 
+interface TimeRandomOption {
+	time: Date | number;
+	random: Uint8Array;
+}
+
 interface VersionOption {
 	version: number;
 }
@@ -102,6 +107,7 @@ export type AnyIdFactory = IdFactory<Id>;
 
 export interface UlidFactory extends IdFactory<Ulid> {
 	generate(options?: TimeOption): Ulid;
+	fromParts(options: TimeRandomOption): Ulid;
 }
 
 export interface UlidMonotonicFactory extends IdFactory<UlidMonotonic> {

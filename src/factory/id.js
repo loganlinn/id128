@@ -36,6 +36,10 @@ class IdFactory {
 		return this[_id].generate(...arguments);
 	}
 
+	fromParts() {
+		return this[_id].fromParts(...arguments);
+	}
+
 	MIN() {
 		return this[_id].MIN(...arguments);
 	}
